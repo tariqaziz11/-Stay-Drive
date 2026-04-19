@@ -3,52 +3,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ListingCard } from "@/components/ListingCard";
-import { Users, Wifi, Home as HomeIcon, MapPin, Filter, Map as MapIcon } from "lucide-react";
+import { Users, Wifi, Home as HomeIcon, MapPin, Filter } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-const MOCK_STAYS = [
-  {
-    id: "1",
-    type: "apartment" as const,
-    title: "The Glass House Estate",
-    location: "Malibu",
-    price: 1200,
-    image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80&w=800",
-    rating: 5.0,
-    specs: [{ label: "5 Beds", icon: Users }, { label: "Pool", icon: HomeIcon }, { label: "Ocean", icon: MapPin }]
-  },
-  {
-    id: "2",
-    type: "apartment" as const,
-    title: "Industrial Loft Sanctuary",
-    location: "Berlin",
-    price: 210,
-    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=800",
-    rating: 4.8,
-    specs: [{ label: "2 Beds", icon: Users }, { label: "Gigabit", icon: Wifi }, { label: "Loft", icon: HomeIcon }]
-  },
-  {
-    id: "3",
-    type: "apartment" as const,
-    title: "Alpine Luxury Chalet",
-    location: "Zermatt",
-    price: 550,
-    image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&q=80&w=800",
-    rating: 4.9,
-    specs: [{ label: "4 Beds", icon: Users }, { label: "Sauna", icon: HomeIcon }, { label: "Ski-in", icon: MapPin }]
-  },
-  {
-    id: "4",
-    type: "apartment" as const,
-    title: "Lakeside Modern Manor",
-    location: "Lake Como",
-    price: 980,
-    image: "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&q=80&w=800",
-    rating: 5.0,
-    specs: [{ label: "6 Beds", icon: Users }, { label: "Dock", icon: MapPin }, { label: "Chef", icon: Users }]
-  }
-];
+import { useQuery } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { Skeleton } from "@/components/ui/skeleton";
 const FilterSection = () => (
   <div className="space-y-8">
     <div className="space-y-4">
@@ -77,25 +38,40 @@ const FilterSection = () => (
   </div>
 );
 export function ApartmentsPage() {
+  const apartments = useQuery(api.listings.listApartments);
+  const formattedStays = apartments?.map(apt => ({
+    id: apt._id,
+    type: "apartment" as const,
+    title: apt.name,
+    location: apt.location,
+    price: apt.pricePerNight,
+    image: apt.images[0],
+    rating: apt.rating,
+    specs: [
+      { label: `${apt.bedrooms} Beds`, icon: Users },
+      { label: apt.type, icon: HomeIcon },
+      { label: apt.amenities[0] || "Luxury", icon: MapPin }
+    ]
+  }));
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
       <div className="flex flex-col md:flex-row gap-12">
-        {/* Desktop Sidebar */}
         <aside className="hidden md:block w-64 space-y-8 flex-shrink-0">
           <h3 className="text-2xl font-display font-bold text-primary mb-8 tracking-tight">Filters</h3>
           <FilterSection />
         </aside>
-        {/* Main Grid */}
         <div className="flex-1">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
             <div>
               <h1 className="text-3xl font-display font-bold text-primary tracking-tight">Luxury Stays</h1>
-              <p className="text-slate-500 font-medium text-sm mt-1">{MOCK_STAYS.length} premium properties found</p>
+              <p className="text-slate-500 font-medium text-sm mt-1">
+                {apartments === undefined ? "Discovering properties..." : `${apartments.length} premium properties found`}
+              </p>
             </div>
             <div className="flex items-center gap-4 w-full sm:w-auto">
               <div className="hidden sm:flex items-center gap-3 mr-4">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Map View</span>
-                <Switch />
+                <Switch disabled={apartments === undefined} />
               </div>
               <Sheet>
                 <SheetTrigger asChild>
@@ -121,7 +97,15 @@ export function ApartmentsPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {MOCK_STAYS.map((stay) => (
+            {formattedStays === undefined ? (
+              [1, 2, 3, 4].map(i => (
+                <div key={i} className="space-y-4">
+                  <Skeleton className="aspect-[4/3] rounded-2xl w-full" />
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ))
+            ) : formattedStays.map((stay) => (
               <ListingCard key={stay.id} {...stay} />
             ))}
           </div>

@@ -1,74 +1,45 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Calendar, MapPin, Users, Car, Home as HomeIcon, Zap, Fuel, Gauge, Wifi } from "lucide-react";
 import { ListingCard } from "@/components/ListingCard";
-const FEATURED_CARS = [
-  {
-    id: "1",
-    type: "car" as const,
-    title: "Porsche 911 Carrera S",
-    location: "Los Angeles",
-    price: 350,
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&q=80&w=800",
-    rating: 4.9,
-    specs: [{ label: "2 Seats", icon: Users }, { label: "Petrol", icon: Fuel }, { label: "Auto", icon: Gauge }]
-  },
-  {
-    id: "2",
-    type: "car" as const,
-    title: "Tesla Model S Plaid",
-    location: "San Francisco",
-    price: 280,
-    image: "https://images.unsplash.com/photo-1617788138017-80ad42243c59?auto=format&fit=crop&q=80&w=800",
-    rating: 4.8,
-    specs: [{ label: "5 Seats", icon: Users }, { label: "Electric", icon: Zap }, { label: "Autopilot", icon: Gauge }]
-  },
-  {
-    id: "3",
-    type: "car" as const,
-    title: "Range Rover Sport",
-    location: "Miami",
-    price: 220,
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=800",
-    rating: 4.7,
-    specs: [{ label: "5 Seats", icon: Users }, { label: "Hybrid", icon: Fuel }, { label: "All-Terrain", icon: Gauge }]
-  }
-];
-const FEATURED_STAYS = [
-  {
-    id: "4",
-    type: "apartment" as const,
-    title: "Skyline Glass Penthouse",
-    location: "New York",
-    price: 850,
-    image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800",
-    rating: 5.0,
-    specs: [{ label: "3 Beds", icon: Users }, { label: "High-Speed", icon: Wifi }, { label: "Gym", icon: Users }]
-  },
-  {
-    id: "5",
-    type: "apartment" as const,
-    title: "Minimalist Villa Oasis",
-    location: "Ibiza",
-    price: 600,
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=800",
-    rating: 4.9,
-    specs: [{ label: "4 Beds", icon: Users }, { label: "Pool", icon: HomeIcon }, { label: "Beach", icon: MapPin }]
-  },
-  {
-    id: "6",
-    type: "apartment" as const,
-    title: "Chic Parisian Studio",
-    location: "Paris",
-    price: 320,
-    image: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&q=80&w=800",
-    rating: 4.8,
-    specs: [{ label: "1 Bed", icon: Users }, { label: "Central", icon: MapPin }, { label: "Balcony", icon: HomeIcon }]
-  }
-];
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { Skeleton } from "@/components/ui/skeleton";
 export function HomePage() {
+  const cars = useQuery(api.listings.listCars) ?? [];
+  const apartments = useQuery(api.listings.listApartments) ?? [];
+  const seed = useMutation(api.seed.seedData);
+  useEffect(() => {
+    // Auto-seed if no data exists after a short delay to allow fetch
+    const timer = setTimeout(() => {
+      if (cars.length === 0 && apartments.length === 0) {
+        seed();
+      }
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [cars.length, apartments.length, seed]);
+  const featuredCars = cars.slice(0, 3).map(car => ({
+    id: car._id,
+    type: "car" as const,
+    title: `${car.brand} ${car.model}`,
+    location: car.location,
+    price: car.pricePerDay,
+    image: car.images[0],
+    rating: car.rating,
+    specs: [{ label: `${car.seats} Seats`, icon: Users }, { label: car.fuelType, icon: Fuel }, { label: car.transmission, icon: Gauge }]
+  }));
+  const featuredStays = apartments.slice(0, 3).map(apt => ({
+    id: apt._id,
+    type: "apartment" as const,
+    title: apt.name,
+    location: apt.location,
+    price: apt.pricePerNight,
+    image: apt.images[0],
+    rating: apt.rating,
+    specs: [{ label: `${apt.bedrooms} Beds`, icon: Users }, { label: "High-Speed", icon: Wifi }, { label: apt.type, icon: HomeIcon }]
+  }));
   return (
     <div className="pb-24">
       {/* Hero Section */}
@@ -143,9 +114,11 @@ export function HomePage() {
             <Button variant="ghost" className="text-primary font-bold hover:bg-transparent hover:text-amber-600 p-0 h-auto">View All Cars →</Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {FEATURED_CARS.map((car) => (
-              <ListingCard key={car.id} {...car} />
-            ))}
+            {featuredCars.length > 0 ? (
+              featuredCars.map((car) => <ListingCard key={car.id} {...car} />)
+            ) : (
+              [1, 2, 3].map(i => <div key={i} className="aspect-[4/5] bg-slate-100 animate-pulse rounded-2xl" />)
+            )}
           </div>
         </section>
         {/* Featured Apartments */}
@@ -158,9 +131,11 @@ export function HomePage() {
             <Button variant="ghost" className="text-primary font-bold hover:bg-transparent hover:text-amber-600 p-0 h-auto">Explore Stays →</Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {FEATURED_STAYS.map((stay) => (
-              <ListingCard key={stay.id} {...stay} />
-            ))}
+            {featuredStays.length > 0 ? (
+              featuredStays.map((stay) => <ListingCard key={stay.id} {...stay} />)
+            ) : (
+              [1, 2, 3].map(i => <div key={i} className="aspect-[4/5] bg-slate-100 animate-pulse rounded-2xl" />)
+            )}
           </div>
         </section>
       </div>

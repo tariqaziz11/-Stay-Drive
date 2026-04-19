@@ -6,48 +6,9 @@ import { ListingCard } from "@/components/ListingCard";
 import { Users, Fuel, Gauge, Zap, Filter } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-const MOCK_CARS = [
-  {
-    id: "1",
-    type: "car" as const,
-    title: "Lamborghini Huracán",
-    location: "Miami",
-    price: 850,
-    image: "https://images.unsplash.com/photo-1544636331-e268592033c2?auto=format&fit=crop&q=80&w=800",
-    rating: 4.9,
-    specs: [{ label: "2 Seats", icon: Users }, { label: "Petrol", icon: Fuel }, { label: "Sport", icon: Gauge }]
-  },
-  {
-    id: "2",
-    type: "car" as const,
-    title: "Mercedes G-Class",
-    location: "Beverly Hills",
-    price: 450,
-    image: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&q=80&w=800",
-    rating: 4.8,
-    specs: [{ label: "5 Seats", icon: Users }, { label: "Diesel", icon: Fuel }, { label: "SUV", icon: Gauge }]
-  },
-  {
-    id: "3",
-    type: "car" as const,
-    title: "Audi e-tron GT",
-    location: "London",
-    price: 240,
-    image: "https://images.unsplash.com/photo-1614200024993-21938b21d5bb?auto=format&fit=crop&q=80&w=800",
-    rating: 4.7,
-    specs: [{ label: "4 Seats", icon: Users }, { label: "Electric", icon: Zap }, { label: "Luxury", icon: Gauge }]
-  },
-  {
-    id: "4",
-    type: "car" as const,
-    title: "Bentley Continental GT",
-    location: "Dubai",
-    price: 620,
-    image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800",
-    rating: 5.0,
-    specs: [{ label: "4 Seats", icon: Users }, { label: "Petrol", icon: Fuel }, { label: "Coupe", icon: Gauge }]
-  }
-];
+import { useQuery } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { Skeleton } from "@/components/ui/skeleton";
 const FilterSection = () => (
   <div className="space-y-8">
     <div className="space-y-4">
@@ -76,20 +37,35 @@ const FilterSection = () => (
   </div>
 );
 export function CarsPage() {
+  const cars = useQuery(api.listings.listCars);
+  const formattedCars = cars?.map(car => ({
+    id: car._id,
+    type: "car" as const,
+    title: `${car.brand} ${car.model}`,
+    location: car.location,
+    price: car.pricePerDay,
+    image: car.images[0],
+    rating: car.rating,
+    specs: [
+      { label: `${car.seats} Seats`, icon: Users },
+      { label: car.fuelType, icon: Fuel },
+      { label: car.transmission, icon: Gauge }
+    ]
+  }));
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
       <div className="flex flex-col md:flex-row gap-12">
-        {/* Desktop Sidebar Filters */}
         <aside className="hidden md:block w-64 space-y-8 flex-shrink-0">
           <h3 className="text-2xl font-display font-bold text-primary mb-8 tracking-tight">Filters</h3>
           <FilterSection />
         </aside>
-        {/* Main Grid */}
         <div className="flex-1">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
             <div>
               <h1 className="text-3xl font-display font-bold text-primary tracking-tight">Luxury Fleet</h1>
-              <p className="text-slate-500 font-medium text-sm mt-1">{MOCK_CARS.length} elite vehicles ready for delivery</p>
+              <p className="text-slate-500 font-medium text-sm mt-1">
+                {cars === undefined ? "Searching elite fleet..." : `${cars.length} elite vehicles ready for delivery`}
+              </p>
             </div>
             <div className="flex items-center gap-4 w-full sm:w-auto">
               <Sheet>
@@ -116,7 +92,15 @@ export function CarsPage() {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {MOCK_CARS.map((car) => (
+            {formattedCars === undefined ? (
+              [1, 2, 3, 4].map(i => (
+                <div key={i} className="space-y-4">
+                  <Skeleton className="aspect-[4/3] rounded-2xl w-full" />
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ))
+            ) : formattedCars.map((car) => (
               <ListingCard key={car.id} {...car} />
             ))}
           </div>
