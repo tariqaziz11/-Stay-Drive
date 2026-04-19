@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
+import { Doc, Id } from "./_generated/dataModel";
 export const listCars = query({
   args: {
     minRating: v.optional(v.number()),
@@ -8,14 +9,15 @@ export const listCars = query({
     location: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    let carsQuery = ctx.db.query("cars");
-    
+    let cars: Doc<"cars">[];
     if (args.category) {
-      carsQuery = ctx.db.query("cars").withIndex("by_category", (q) => q.eq("category", args.category!));
+      cars = await ctx.db
+        .query("cars")
+        .withIndex("by_category", (q) => q.eq("category", args.category!))
+        .collect();
+    } else {
+      cars = await ctx.db.query("cars").collect();
     }
-
-    // Simple filtering in JS for demo, or refine with indexes for production
-    const cars = await carsQuery.collect();
     return cars.filter(car => {
       const matchesRating = args.minRating ? car.rating >= args.minRating : true;
       const matchesPrice = args.maxPrice ? car.pricePerDay <= args.maxPrice : true;
@@ -32,13 +34,15 @@ export const listApartments = query({
     location: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    let aptQuery = ctx.db.query("apartments");
-    
+    let apartments: Doc<"apartments">[];
     if (args.type) {
-      aptQuery = ctx.db.query("apartments").withIndex("by_type", (q) => q.eq("type", args.type!));
+      apartments = await ctx.db
+        .query("apartments")
+        .withIndex("by_type", (q) => q.eq("type", args.type!))
+        .collect();
+    } else {
+      apartments = await ctx.db.query("apartments").collect();
     }
-
-    const apartments = await aptQuery.collect();
     return apartments.filter(apt => {
       const matchesRating = args.minRating ? apt.rating >= args.minRating : true;
       const matchesPrice = args.maxPrice ? apt.pricePerNight <= args.maxPrice : true;
@@ -54,9 +58,9 @@ export const getListing = query({
   },
   handler: async (ctx, args) => {
     if (args.type === "car") {
-      return await ctx.db.get(args.id as any);
+      return await ctx.db.get(args.id as Id<"cars">);
     } else {
-      return await ctx.db.get(args.id as any);
+      return await ctx.db.get(args.id as Id<"apartments">);
     }
   },
 });
