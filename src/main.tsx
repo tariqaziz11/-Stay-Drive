@@ -17,6 +17,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { HomePage } from '@/pages/HomePage'
 import { CarsPage } from '@/pages/CarsPage'
 import { ApartmentsPage } from '@/pages/ApartmentsPage'
+import ListingDetailsPage from '@/pages/ListingDetailsPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/cars", element: <CarsPage /> },
       { path: "/apartments", element: <ApartmentsPage /> },
+      { path: "/listing/:type/:id", element: <ListingDetailsPage /> },
     ],
   },
 ]);

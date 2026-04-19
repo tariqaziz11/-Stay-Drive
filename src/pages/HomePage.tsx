@@ -2,7 +2,7 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Calendar, MapPin, Users, Car, Home as HomeIcon, Zap } from "lucide-react";
+import { Search, Calendar, MapPin, Users, Car, Home as HomeIcon, Zap, Fuel, Gauge, Wifi } from "lucide-react";
 import { ListingCard } from "@/components/ListingCard";
 const FEATURED_CARS = [
   {
@@ -74,8 +74,8 @@ export function HomePage() {
       {/* Hero Section */}
       <section className="relative h-[85vh] min-h-[600px] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1511119253450-4824f114f09d?auto=format&fit=crop&q=80&w=2000" 
+          <img
+            src="https://images.unsplash.com/photo-1511119253450-4824f114f09d?auto=format&fit=crop&q=80&w=2000"
             className="w-full h-full object-cover scale-105"
             alt="Hero background"
           />
