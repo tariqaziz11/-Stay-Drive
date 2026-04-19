@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -9,35 +9,31 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
-const FilterSection = () => (
+const FilterSection = ({ selectedType, onTypeChange }: { selectedType?: string, onTypeChange: (type: string) => void }) => (
   <div className="space-y-8">
     <div className="space-y-4">
       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Vehicle Type</p>
       <div className="space-y-3">
         {["SUV", "Sports Car", "Sedan", "Convertible"].map((type) => (
           <div key={type} className="flex items-center space-x-3">
-            <Checkbox id={type.toLowerCase().replace(/\s/g, '-')} className="rounded-md border-slate-300 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500" />
+            <Checkbox 
+              id={type.toLowerCase().replace(/\s/g, '-')} 
+              checked={selectedType === type}
+              onCheckedChange={() => onTypeChange(type)}
+              className="rounded-md border-slate-300 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500" 
+            />
             <Label htmlFor={type.toLowerCase().replace(/\s/g, '-')} className="text-slate-600 font-bold text-sm cursor-pointer">{type}</Label>
           </div>
         ))}
       </div>
     </div>
-    <Separator />
-    <div className="space-y-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Engine Type</p>
-      <div className="space-y-3">
-        {["Electric", "Hybrid", "Petrol"].map((engine) => (
-          <div key={engine} className="flex items-center space-x-3">
-            <Checkbox id={engine.toLowerCase()} className="rounded-md border-slate-300 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500" />
-            <Label htmlFor={engine.toLowerCase()} className="text-slate-600 font-bold text-sm cursor-pointer">{engine}</Label>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Button variant="ghost" className="w-full text-slate-400 text-xs font-bold uppercase hover:bg-slate-100" onClick={() => onTypeChange('')}>Clear All Filters</Button>
   </div>
 );
 export function CarsPage() {
-  const cars = useQuery(api.listings.listCars);
+  const [filterType, setFilterType] = useState<string | undefined>(undefined);
+  const cars = useQuery(api.listings.listCars, { category: filterType || undefined });
+
   const formattedCars = cars?.map(car => ({
     id: car._id,
     type: "car" as const,
@@ -57,7 +53,7 @@ export function CarsPage() {
       <div className="flex flex-col md:flex-row gap-12">
         <aside className="hidden md:block w-64 space-y-8 flex-shrink-0">
           <h3 className="text-2xl font-display font-bold text-primary mb-8 tracking-tight">Filters</h3>
-          <FilterSection />
+          <FilterSection selectedType={filterType} onTypeChange={(t) => setFilterType(t === filterType ? undefined : t)} />
         </aside>
         <div className="flex-1">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
@@ -78,7 +74,7 @@ export function CarsPage() {
                   <SheetHeader className="mb-8">
                     <SheetTitle className="text-2xl font-bold">Filters</SheetTitle>
                   </SheetHeader>
-                  <FilterSection />
+                  <FilterSection selectedType={filterType} onTypeChange={(t) => setFilterType(t === filterType ? undefined : t)} />
                 </SheetContent>
               </Sheet>
               <div className="flex items-center gap-2 bg-slate-100/50 px-4 py-2 rounded-xl border border-slate-200">

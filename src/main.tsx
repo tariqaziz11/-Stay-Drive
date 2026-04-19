@@ -18,6 +18,7 @@ import { HomePage } from '@/pages/HomePage'
 import { CarsPage } from '@/pages/CarsPage'
 import { ApartmentsPage } from '@/pages/ApartmentsPage'
 import ListingDetailsPage from '@/pages/ListingDetailsPage'
+import { DashboardPage } from '@/pages/DashboardPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { path: "/cars", element: <CarsPage /> },
       { path: "/apartments", element: <ApartmentsPage /> },
       { path: "/listing/:type/:id", element: <ListingDetailsPage /> },
+      { path: "/dashboard", element: <DashboardPage /> },
     ],
   },
 ]);

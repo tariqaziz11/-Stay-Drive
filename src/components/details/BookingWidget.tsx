@@ -1,19 +1,54 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Calendar as CalendarIcon, Info, ChevronDown } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useMutation, useConvexAuth } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+
 interface BookingWidgetProps {
   price: number;
   type: "car" | "apartment";
+  listingId: string;
 }
-export function BookingWidget({ price, type }: BookingWidgetProps) {
+export function BookingWidget({ price, type, listingId }: BookingWidgetProps) {
   const [dates, setDates] = useState({ start: new Date(), end: new Date(Date.now() + 86400000 * 3) });
   const days = Math.max(1, Math.ceil((dates.end.getTime() - dates.start.getTime()) / (1000 * 60 * 60 * 24)));
   const serviceFee = Math.floor(price * 0.12);
   const total = (price * days) + serviceFee;
+  
+  const { isAuthenticated } = useConvexAuth();
+  const createBooking = useMutation(api.bookings.createBooking);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+
+  const handleBooking = useCallback(async () => {
+    if (!isAuthenticated) {
+      toast.error("Please sign in to complete your booking.");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await createBooking({
+        listingId,
+        listingType: type,
+        startDate: dates.start.getTime(),
+        endDate: dates.end.getTime(),
+        totalPrice: total,
+      });
+      toast.success("Reservation confirmed! Check your dashboard.");
+      navigate("/dashboard");
+    } catch (err) {
+      toast.error("Booking failed. Please try again later.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [isAuthenticated, createBooking, dates, listingId, type, total, navigate]);
+
   return (
     <Card className="sticky top-28 border-none shadow-glass rounded-3xl overflow-hidden">
       <CardContent className="p-8 space-y-6">
@@ -61,8 +96,12 @@ export function BookingWidget({ price, type }: BookingWidgetProps) {
             <span className="text-lg font-bold text-primary">${total}</span>
           </div>
         </div>
-        <Button className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-7 rounded-2xl text-lg shadow-lg shadow-amber-200 transition-all active:scale-95">
-          Reserve Now
+        <Button 
+          disabled={isSubmitting}
+          onClick={handleBooking}
+          className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-7 rounded-2xl text-lg shadow-lg shadow-amber-200 transition-all active:scale-95"
+        >
+          {isSubmitting ? "Processing..." : "Reserve Now"}
         </Button>
         <p className="text-center text-xs text-slate-400 font-medium">
           You won't be charged yet
