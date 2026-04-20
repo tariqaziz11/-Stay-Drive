@@ -1,6 +1,6 @@
 # Cloudflare Workers Full-Stack App Template
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/tariqaziz11/-Stay-Drive)
 
 A production-ready full-stack application template built on Cloudflare Workers, featuring a React frontend with Tailwind CSS & shadcn/ui, Convex backend for real-time data and auth, file storage, and seamless deployment to Cloudflare's global edge network.
 
@@ -110,7 +110,7 @@ const { data: files } = useQuery(api.files.listFiles);
 
 For one-click deployment:
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/tariqaziz11/-Stay-Drive)
 
 ## Project Structure
 
